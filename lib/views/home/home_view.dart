@@ -9,9 +9,14 @@ import '../../core/widgets/hardware_logo_badge.dart';
 import '../../core/widgets/product_card.dart';
 import '../../models/category_model.dart';
 import '../../models/product_model.dart';
+import '../../viewmodels/cart_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
+import '../cart/cart_view.dart';
 import '../categories/categories_view.dart';
+import '../orders/orders_view.dart';
+import '../products/product_details_view.dart';
 import '../products/product_listing_view.dart';
+import '../profile/profile_view.dart';
 
 /// Home Dashboard screen displaying header, promo banner, categories, and featured products.
 class HomeView extends StatelessWidget {
@@ -20,6 +25,14 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<HomeViewModel>();
+    final cartCount = context.watch<CartViewModel>().totalQuantity;
+    final cartViewModel = context.read<CartViewModel>();
+
+    void openCart() {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const CartView()),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -28,7 +41,8 @@ class HomeView extends StatelessWidget {
           // Top Espresso Brown Header
           _HomeHeader(
             location: viewModel.location,
-            cartCount: viewModel.cartCount,
+            cartCount: cartCount,
+            onCartTap: openCart,
             onSearchChanged: viewModel.setSearchQuery,
           ),
 
@@ -88,7 +102,7 @@ class HomeView extends StatelessWidget {
                       _ProductPairRow(
                         products: viewModel.featuredProducts,
                         onToggleFavorite: viewModel.toggleFavorite,
-                        onAddToCart: viewModel.addToCart,
+                        onAddToCart: (p) => cartViewModel.addProduct(p),
                       ),
 
                       const SizedBox(height: 22),
@@ -102,7 +116,7 @@ class HomeView extends StatelessWidget {
                       _ProductPairRow(
                         products: viewModel.bestSellers,
                         onToggleFavorite: viewModel.toggleFavorite,
-                        onAddToCart: viewModel.addToCart,
+                        onAddToCart: (p) => cartViewModel.addProduct(p),
                       ),
 
                       const SizedBox(height: 22),
@@ -116,7 +130,7 @@ class HomeView extends StatelessWidget {
                       _ProductPairRow(
                         products: viewModel.newArrivals,
                         onToggleFavorite: viewModel.toggleFavorite,
-                        onAddToCart: viewModel.addToCart,
+                        onAddToCart: (p) => cartViewModel.addProduct(p),
                       ),
 
                       const SizedBox(height: 18),
@@ -157,6 +171,16 @@ class HomeView extends StatelessWidget {
                 builder: (_) => const CategoriesView(),
               ),
             );
+          } else if (index == 2) {
+            openCart();
+          } else if (index == 3) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const OrdersView()),
+            );
+          } else if (index == 4) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ProfileView()),
+            );
           } else {
             viewModel.setNavIndex(index);
           }
@@ -169,11 +193,13 @@ class HomeView extends StatelessWidget {
 class _HomeHeader extends StatelessWidget {
   final String location;
   final int cartCount;
+  final VoidCallback onCartTap;
   final ValueChanged<String> onSearchChanged;
 
   const _HomeHeader({
     required this.location,
     required this.cartCount,
+    required this.onCartTap,
     required this.onSearchChanged,
   });
 
@@ -246,7 +272,7 @@ class _HomeHeader extends StatelessWidget {
                   clipBehavior: Clip.none,
                   children: [
                     IconButton(
-                      onPressed: () {},
+                      onPressed: onCartTap,
                       icon: const Icon(
                         Icons.shopping_cart_outlined,
                         color: AppColors.card,
@@ -559,6 +585,13 @@ class _ProductPairRow extends StatelessWidget {
           Expanded(
             child: ProductCard(
               product: products[i],
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ProductDetailsView(product: products[i]),
+                  ),
+                );
+              },
               onToggleFavorite: () => onToggleFavorite(products[i].id),
               onAddToCart: () => onAddToCart(products[i]),
             ),

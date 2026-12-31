@@ -7,7 +7,10 @@ import '../../core/widgets/app_bottom_nav_bar.dart';
 import '../../core/widgets/hardware_illustrations.dart';
 import '../../models/category_model.dart';
 import '../../viewmodels/categories_viewmodel.dart';
+import '../cart/cart_view.dart';
+import '../orders/orders_view.dart';
 import '../products/product_listing_view.dart';
+import '../profile/profile_view.dart';
 
 /// Categories directory page displaying all 8 hardware categories in a 2-column grid.
 class CategoriesView extends StatelessWidget {
@@ -73,7 +76,11 @@ class CategoriesView extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            onPressed: () => onBottomNavTap?.call(2),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const CartView()),
+              );
+            },
             icon: const Icon(
               Icons.shopping_cart_outlined,
               color: AppColors.card,
@@ -162,6 +169,18 @@ class CategoriesView extends StatelessWidget {
         onTap: (index) {
           if (index == 0) {
             Navigator.of(context).maybePop();
+          } else if (index == 2) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const CartView()),
+            );
+          } else if (index == 3) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const OrdersView()),
+            );
+          } else if (index == 4) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ProfileView()),
+            );
           } else {
             onBottomNavTap?.call(index);
           }

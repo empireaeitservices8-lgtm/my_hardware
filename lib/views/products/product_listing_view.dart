@@ -6,8 +6,12 @@ import '../../core/constants/app_colors.dart';
 import '../../core/widgets/app_bottom_nav_bar.dart';
 import '../../core/widgets/product_card.dart';
 import '../../models/category_model.dart';
-import '../../viewmodels/home_viewmodel.dart';
+import '../../viewmodels/cart_viewmodel.dart';
 import '../../viewmodels/product_listing_viewmodel.dart';
+import '../cart/cart_view.dart';
+import '../orders/orders_view.dart';
+import '../profile/profile_view.dart';
+import 'product_details_view.dart';
 
 /// Product listing screen displaying category products with Filter and Sort controls.
 class ProductListingView extends StatefulWidget {
@@ -241,7 +245,7 @@ class _ProductListingViewState extends State<ProductListingView> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<ProductListingViewModel>();
-    final homeViewModel = context.read<HomeViewModel>();
+    final cartViewModel = context.read<CartViewModel>();
     final products = viewModel.products;
 
     return Scaffold(
@@ -269,7 +273,11 @@ class _ProductListingViewState extends State<ProductListingView> {
         ),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const CartView()),
+              );
+            },
             icon: const Icon(
               Icons.shopping_cart_outlined,
               color: AppColors.card,
@@ -394,10 +402,19 @@ class _ProductListingViewState extends State<ProductListingView> {
                         Expanded(
                           child: ProductCard(
                             product: products[row],
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => ProductDetailsView(
+                                    product: products[row],
+                                  ),
+                                ),
+                              );
+                            },
                             onToggleFavorite: () =>
                                 viewModel.toggleFavorite(products[row].id),
                             onAddToCart: () =>
-                                homeViewModel.addToCart(products[row]),
+                                cartViewModel.addProduct(products[row]),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -405,10 +422,19 @@ class _ProductListingViewState extends State<ProductListingView> {
                           child: (row + 1) < products.length
                               ? ProductCard(
                                   product: products[row + 1],
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => ProductDetailsView(
+                                          product: products[row + 1],
+                                        ),
+                                      ),
+                                    );
+                                  },
                                   onToggleFavorite: () => viewModel
                                       .toggleFavorite(products[row + 1].id),
-                                  onAddToCart: () => homeViewModel
-                                      .addToCart(products[row + 1]),
+                                  onAddToCart: () => cartViewModel
+                                      .addProduct(products[row + 1]),
                                 )
                               : const SizedBox.shrink(),
                         ),
@@ -444,6 +470,18 @@ class _ProductListingViewState extends State<ProductListingView> {
             Navigator.of(context).popUntil((route) => route.isFirst);
           } else if (index == 1) {
             Navigator.of(context).maybePop();
+          } else if (index == 2) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const CartView()),
+            );
+          } else if (index == 3) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const OrdersView()),
+            );
+          } else if (index == 4) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ProfileView()),
+            );
           }
         },
       ),

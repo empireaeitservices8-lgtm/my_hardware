@@ -3,12 +3,18 @@ import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
 import 'viewmodels/app_viewmodel.dart';
+import 'viewmodels/cart_viewmodel.dart';
 import 'viewmodels/categories_viewmodel.dart';
+import 'viewmodels/checkout_viewmodel.dart';
 import 'viewmodels/home_viewmodel.dart';
+import 'viewmodels/orders_viewmodel.dart';
 import 'viewmodels/otp_verification_viewmodel.dart';
 import 'viewmodels/phone_login_viewmodel.dart';
+import 'viewmodels/product_details_viewmodel.dart';
 import 'viewmodels/product_listing_viewmodel.dart';
+import 'viewmodels/profile_viewmodel.dart';
 import 'viewmodels/registration_viewmodel.dart';
+import 'viewmodels/saved_addresses_viewmodel.dart';
 import 'viewmodels/splash_viewmodel.dart';
 import 'viewmodels/welcome_viewmodel.dart';
 import 'views/auth/otp_verification_view.dart';
@@ -69,6 +75,21 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider<AppViewModel>(
           create: (_) => AppViewModel(),
         ),
+        ChangeNotifierProvider<CartViewModel>(
+          create: (_) => CartViewModel(),
+        ),
+        ChangeNotifierProvider<CheckoutViewModel>(
+          create: (_) => CheckoutViewModel(),
+        ),
+        ChangeNotifierProvider<OrdersViewModel>(
+          create: (_) => OrdersViewModel(),
+        ),
+        ChangeNotifierProvider<ProfileViewModel>(
+          create: (_) => ProfileViewModel(),
+        ),
+        ChangeNotifierProvider<SavedAddressesViewModel>(
+          create: (_) => SavedAddressesViewModel(),
+        ),
         ChangeNotifierProvider<SplashViewModel>(
           create: (_) => SplashViewModel(),
         ),
@@ -92,6 +113,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<ProductListingViewModel>(
           create: (_) => ProductListingViewModel(),
+        ),
+        ChangeNotifierProvider<ProductDetailsViewModel>(
+          create: (_) => ProductDetailsViewModel(),
         ),
       ],
       child: MaterialApp(
